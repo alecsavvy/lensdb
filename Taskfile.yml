@@ -1,0 +1,54 @@
+version: "3"
+
+tasks:
+  dev:
+    desc: Start agent (Tauri + Vite) and cloud server concurrently
+    deps: [dev:agent, dev:cloud]
+
+  dev:agent:
+    desc: Start Tauri agent in dev mode with Vite HMR
+    dir: apps/agent
+    cmds:
+      - pnpm tauri dev
+    env:
+      RUST_LOG: debug
+
+  dev:cloud:
+    desc: Start cloud server with auto-reload
+    cmds:
+      - cargo watch -p lensdb-cloud -x 'run --bin lensdb-cloud'
+    env:
+      RUST_LOG: debug
+
+  build:
+    desc: Build everything
+    cmds:
+      - cargo build --workspace
+      - cd apps/agent && pnpm build && pnpm tauri build
+
+  check:
+    desc: Cargo check entire workspace
+    cmds:
+      - cargo check --workspace
+
+  lint:
+    desc: Clippy + tsc
+    cmds:
+      - cargo clippy --workspace -- -D warnings
+      - cd apps/agent && pnpm tsc --noEmit
+
+  fmt:
+    desc: Format Rust and TypeScript
+    cmds:
+      - cargo fmt --all
+      - cd apps/agent && pnpm prettier --write src/
+
+  test:
+    desc: Run all tests
+    cmds:
+      - cargo test --workspace
+
+  install:
+    desc: Install all JS dependencies
+    cmds:
+      - pnpm install

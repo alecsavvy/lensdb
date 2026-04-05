@@ -1,0 +1,9 @@
+[package]
+name = "core-schema"
+version = "0.0.1"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+shared-types = { path = "../shared-types" }
